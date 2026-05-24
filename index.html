@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Tool] PDF Crop Percentage Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <header class="border-b border-slate-800 bg-slate-950/50 backdrop-blur px-6 py-4">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2 rounded-lg text-white font-bold text-xl">
+                    %
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">PDF Crop Calculator</h1>
+                    <p class="text-xs text-slate-400">Calcolatore geometrico per pdf_to_text_ultimate.py</p>
+                </div>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">v2.0</span>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto p-4 md:p-6 grow grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="md:col-span-2 space-y-6">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 shadow-xl">
+                <h2 class="text-md font-semibold text-white mb-4 flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 mr-2"></span>
+                    1. Dimensioni della Pagina Originale
+                </h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Unità di Misura</label>
+                        <select id="unitSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                            <option value="cm">Centimetri (cm)</option>
+                            <option value="mm">Millimetri (mm)</option>
+                            <option value="pt">Punti (pt)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Formato Preset</label>
+                        <select id="presetSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                            <option value="A4">A4 (Standard - 21.0 x 29.7 cm)</option>
+                            <option value="A5">A5 (Mini - 14.8 x 21.0 cm)</option>
+                            <option value="Letter">Letter (USA - 21.59 x 27.94 cm)</option>
+                            <option value="custom">Personalizzato...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Larghezza Totale (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="pageWidth" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Altezza Totale (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="pageHeight" step="any" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 shadow-xl">
+                <h2 class="text-md font-semibold text-white mb-4 flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
+                    2. Misure delle Zone da Rimuovere (Header/Footer/Bordi)
+                </h2>
+                <p class="text-xs text-slate-400 mb-4">Inserisci lo spessore delle fasce rilevate con lo strumento misura (Anteprima o Foxit).</p>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">In Alto / Top (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="cropTop" value="0" step="any" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">In Basso / Bottom (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="cropBottom" value="0" step="any" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">A Sinistra / Left (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="cropLeft" value="0" step="any" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">A Destra / Right (<span class="unit-label">cm</span>)</label>
+                        <input type="number" id="cropRight" value="0" step="any" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="bg-gradient-to-b from-indigo-950 to-slate-950 border border-indigo-500/30 rounded-xl p-6 shadow-xl flex flex-col justify-between h-full">
+                <div>
+                    <h2 class="text-md font-semibold text-white mb-4 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 mr-2 animate-pulse"></span>
+                        3. Percentuali Calcolate
+                    </h2>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-center">
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">--top</span>
+                            <span id="outTop" class="text-xl font-bold text-indigo-400">0.0</span><span class="text-xs text-slate-500 font-bold">%</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-center">
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">--bottom</span>
+                            <span id="outBottom" class="text-xl font-bold text-indigo-400">0.0</span><span class="text-xs text-slate-500 font-bold">%</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-center">
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">--left</span>
+                            <span id="outLeft" class="text-xl font-bold text-indigo-400">0.0</span><span class="text-xs text-slate-500 font-bold">%</span>
+                        </div>
+                        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-center">
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">--right</span>
+                            <span id="outRight" class="text-xl font-bold text-indigo-400">0.0</span><span class="text-xs text-slate-500 font-bold">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-xs font-semibold text-slate-300 mb-2">Comando CLI Pronto da Copiare:</label>
+                    <div class="relative bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs text-slate-300 break-all select-all group">
+                        <span id="cliCommand">python3 pdf_to_text_ultimate.py</span>
+                        <button id="copyBtn" class="absolute right-2 top-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-2 py-1 rounded text-[10px] transition cursor-pointer">
+                            Copia
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-950/40 text-center py-4 text-xs text-slate-500">
+        Sviluppato in accoppiata con gli script di automazione testuale Python.
+    </footer>
+
+    <script>
+        // Mappa dei formati standard basati sulle tre unità di misura
+        const pagePresets = {
+            cm: { A4: [21.0, 29.7], A5: [14.8, 21.0], Letter: [21.59, 27.94] },
+            mm: { A4: [210.0, 297.0], A5: [148.0, 210.0], Letter: [215.9, 279.4] },
+            pt: { A4: [595.27, 841.89], A5: [419.53, 595.27], Letter: [612.0, 792.0] }
+        };
+
+        // Elementi DOM
+        const unitSelect = document.getElementById('unitSelect');
+        const presetSelect = document.getElementById('presetSelect');
+        const pageWidth = document.getElementById('pageWidth');
+        const pageHeight = document.getElementById('pageHeight');
+        
+        const cropTop = document.getElementById('cropTop');
+        const cropBottom = document.getElementById('cropBottom');
+        const cropLeft = document.getElementById('cropLeft');
+        const cropRight = document.getElementById('cropRight');
+
+        const outTop = document.getElementById('outTop');
+        const outBottom = document.getElementById('outBottom');
+        const outLeft = document.getElementById('outLeft');
+        const outRight = document.getElementById('outRight');
+        const cliCommand = document.getElementById('cliCommand');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // Aggiorna le etichette delle unità di misura
+        function updateUnitLabels() {
+            const unit = unitSelect.value;
+            document.querySelectorAll('.unit-label').forEach(el => el.textContent = unit);
+        }
+
+        // Carica i valori del preset selezionato
+        function applyPreset() {
+            const unit = unitSelect.value;
+            const preset = presetSelect.value;
+
+            if (preset !== 'custom') {
+                pageWidth.value = pagePresets[unit][preset][0];
+                pageHeight.value = pagePresets[unit][preset][1];
+                pageWidth.disabled = true;
+                pageHeight.disabled = true;
+                pageWidth.classList.add('opacity-50');
+                pageHeight.classList.add('opacity-50');
+            } else {
+                pageWidth.disabled = false;
+                pageHeight.disabled = false;
+                pageWidth.classList.remove('opacity-50');
+                pageHeight.classList.remove('opacity-50');
+            }
+            calculatePercentages();
+        }
+
+        // Esegue il calcolo percentuale geometrico progressivo
+        function calculatePercentages() {
+            const W = parseFloat(pageWidth.value) || 0;
+            const H = parseFloat(pageHeight.value) || 0;
+
+            const t = parseFloat(cropTop.value) || 0;
+            const b = parseFloat(cropBottom.value) || 0;
+            const l = parseFloat(cropLeft.value) || 0;
+            const r = parseFloat(cropRight.value) || 0;
+
+            // Calcolo percentuali (Arrotondate a 2 decimali stabili)
+            const pctTop = H > 0 ? Math.min(100, ((t / H) * 100)) : 0;
+            const pctBottom = H > 0 ? Math.min(100, ((b / H) * 100)) : 0;
+            const pctLeft = W > 0 ? Math.min(100, ((l / W) * 100)) : 0;
+            const pctRight = W > 0 ? Math.min(100, ((r / W) * 100)) : 0;
+
+            // Renderizza i risultati nei badge dedicati
+            outTop.textContent = pctTop.toFixed(2);
+            outBottom.textContent = pctBottom.toFixed(2);
+            outLeft.textContent = pctLeft.toFixed(2);
+            outRight.textContent = pctRight.toFixed(2);
+
+            // Genera la stringa CLI finale ottimizzata
+            let cmd = "python3 pdf_to_text_ultimate.py";
+            if (pctTop > 0) cmd += ` --top=${pctTop.toFixed(2)}`;
+            if (pctBottom > 0) cmd += ` --bottom=${pctBottom.toFixed(2)}`;
+            if (pctLeft > 0) cmd += ` --left=${pctLeft.toFixed(2)}`;
+            if (pctRight > 0) cmd += ` --right=${pctRight.toFixed(2)}`;
+            
+            cliCommand.textContent = cmd;
+        }
+
+        // Event Listeners per il calcolo real-time
+        unitSelect.addEventListener('change', () => {
+            updateUnitLabels();
+            applyPreset();
+        });
+        presetSelect.addEventListener('change', applyPreset);
+        
+        [pageWidth, pageHeight, cropTop, cropBottom, cropLeft, cropRight].forEach(input => {
+            input.addEventListener('input', calculatePercentages);
+        });
+
+        // Gestione pulsante copia veloce
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(cliCommand.textContent).then(() => {
+                copyBtn.textContent = "Copiato!";
+                copyBtn.classList.replace('bg-indigo-600', 'bg-emerald-600');
+                setTimeout(() => {
+                    copyBtn.textContent = "Copia";
+                    copyBtn.classList.replace('bg-emerald-600', 'bg-indigo-600');
+                }, 2000);
+            });
+        });
+
+        // Inizializzazione della pagina al primo avvio
+        updateUnitLabels();
+        applyPreset();
+    </script>
+</body>
+</html>
